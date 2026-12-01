@@ -212,10 +212,12 @@
                         <span><i class="fa-solid fa-building-columns text-primary me-1"></i>Transfer:</span>
                         <strong class="text-dark">Rp {{ number_format($totalTransfer, 0, ',', '.') }}</strong>
                     </div>
+                    @if($totalLainnya > 0)
                     <div class="d-flex justify-content-between align-items-center">
-                        <span><i class="fa-solid fa-wallet text-warning me-1"></i>E-Wallet:</span>
-                        <strong class="text-dark">Rp {{ number_format($totalEwallet, 0, ',', '.') }}</strong>
+                        <span><i class="fa-solid fa-receipt text-warning me-1"></i>Non-Tunai Lainnya:</span>
+                        <strong class="text-dark">Rp {{ number_format($totalLainnya, 0, ',', '.') }}</strong>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -241,8 +243,10 @@
                             <i class="fa-solid fa-users text-primary me-1"></i>Pengunjung
                         </th>
                         <th class="text-end" style="width: 120px;">Tunai</th>
-                        <th class="text-end" style="width: 120px;">Transfer</th>
-                        <th class="text-end" style="width: 120px;">E-Wallet</th>
+                        <th class="text-end" style="width: 120px;">Transfer Bank</th>
+                        @if($totalLainnya > 0)
+                            <th class="text-end" style="width: 120px;">Non-Tunai Lainnya</th>
+                        @endif
                         <th class="text-end" style="width: 140px;">Pendapatan Kotor</th>
                         <th class="text-end" style="width: 130px;">Pengeluaran</th>
                         <th class="text-end" style="width: 140px;">Laba Bersih</th>
@@ -259,7 +263,9 @@
                             </td>
                             <td class="text-end text-dark">Rp {{ number_format($row['total_tunai'], 0, ',', '.') }}</td>
                             <td class="text-end text-dark">Rp {{ number_format($row['total_transfer'], 0, ',', '.') }}</td>
-                            <td class="text-end text-dark">Rp {{ number_format($row['total_ewallet'], 0, ',', '.') }}</td>
+                            @if($totalLainnya > 0)
+                                <td class="text-end text-dark">Rp {{ number_format($row['total_lainnya'] ?? $row['total_ewallet'], 0, ',', '.') }}</td>
+                            @endif
                             <td class="text-end text-success fw-bold">Rp {{ number_format($row['total_pendapatan'], 0, ',', '.') }}</td>
                             <td class="text-end text-danger fw-semibold">
                                 @if($row['total_pengeluaran'] > 0)
@@ -274,7 +280,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-5">
+                            <td colspan="{{ $totalLainnya > 0 ? 9 : 8 }}" class="text-center py-5">
                                 <div class="empty-state-icon mb-2">
                                     <i class="fa-solid fa-calendar-xmark text-muted"></i>
                                 </div>
@@ -291,7 +297,9 @@
                             <th class="text-center fw-bold">{{ number_format($countTransaksi) }} Pengunjung</th>
                             <th class="text-end">Rp {{ number_format($totalTunai, 0, ',', '.') }}</th>
                             <th class="text-end">Rp {{ number_format($totalTransfer, 0, ',', '.') }}</th>
-                            <th class="text-end">Rp {{ number_format($totalEwallet, 0, ',', '.') }}</th>
+                            @if($totalLainnya > 0)
+                                <th class="text-end">Rp {{ number_format($totalLainnya, 0, ',', '.') }}</th>
+                            @endif
                             <th class="text-end text-success">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</th>
                             <th class="text-end text-danger">Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}</th>
                             <th class="text-end {{ $labaBersih >= 0 ? 'text-primary' : 'text-danger' }}">

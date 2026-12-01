@@ -862,6 +862,12 @@
                 <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
             </div>
         @endif
+        @if($errors->any())
+            <div class="alert alert-danger alert-dismissible py-2.5 small rounded-4 mb-3 border-0 shadow-sm" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-1.5"></i> {{ $errors->first() }}
+                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
     </div>
 
     <!-- MAIN CONTENT AREA -->
@@ -1009,7 +1015,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-muted mb-1.5" style="font-size: 0.78rem; letter-spacing: 0.3px;">METODE PEMBAYARAN</label>
                             <div class="d-flex flex-column gap-2">
-                                <!-- Opsi Bayar Non-Tunai -->
+                                <!-- Opsi Transfer Bank -->
                                 <label class="payment-method-card" for="pay_nontunai_katalog">
                                     <input type="radio" name="metode_pembayaran" id="pay_nontunai_katalog" value="payment_gateway" class="d-none" checked onchange="toggleKatalogChannelOptions()">
                                     <div class="d-flex align-items-center gap-2.5">
@@ -1018,10 +1024,10 @@
                                         </div>
                                         <div>
                                             <div class="d-flex align-items-center gap-1.5">
-                                                <span class="fw-bold text-dark small" style="font-size: 0.86rem;">Bayar Non-Tunai</span>
+                                                <span class="fw-bold text-dark small" style="font-size: 0.86rem;">Transfer Bank</span>
                                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill" style="font-size: 0.65rem; padding: 2px 6px;">Midtrans Snap</span>
                                             </div>
-                                            <div class="text-muted" style="font-size: 0.72rem; line-height: 1.2;">Bank & E-Wallet (Otomatis)</div>
+                                            <div class="text-muted" style="font-size: 0.72rem; line-height: 1.2;">BCA, BNI, BRI - konfirmasi otomatis</div>
                                         </div>
                                     </div>
                                     <div class="payment-radio-indicator">
@@ -1029,13 +1035,9 @@
                                     </div>
                                 </label>
 
-                                <!-- Pilihan Channel Non-Tunai (BCA, BNI, BRI, GoPay, ShopeePay) -->
+                                <!-- Pilihan Bank Transfer (BCA, BNI, BRI) -->
                                 <div id="katalogChannelContainer" class="p-2.5 bg-light rounded-3 border">
-                                    <label class="fw-bold text-muted small d-block mb-1.5" style="font-size: 0.75rem;">PILIH METODE PEMBAYARAN:</label>
-                                    
-                                    <!-- Transfer Bank -->
-                                    <div class="text-muted small fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.5px;">TRANSFER BANK</div>
-                                    <div class="d-flex flex-column gap-1.5 mb-2">
+                                    <div class="d-flex flex-column gap-1.5">
                                         <label class="payment-method-card bg-white" for="katalog_channel_bca" style="padding: 7px 10px;">
                                             <input type="radio" name="channel" id="katalog_channel_bca" value="bca_va" class="d-none" checked>
                                             <div class="d-flex align-items-center gap-2">
@@ -1069,32 +1071,6 @@
                                             </div>
                                         </label>
                                     </div>
-
-                                    <!-- E-Wallet -->
-                                    <div class="text-muted small fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.5px;">E-WALLET</div>
-                                    <div class="d-flex flex-column gap-1.5">
-                                        <label class="payment-method-card bg-white" for="katalog_channel_gopay" style="padding: 7px 10px;">
-                                            <input type="radio" name="channel" id="katalog_channel_gopay" value="gopay" class="d-none">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <span class="badge bg-success px-2 py-0.5 fw-bold text-white" style="font-size: 0.7rem;">GoPay</span>
-                                                <span class="fw-bold text-dark small" style="font-size: 0.82rem;">GoPay</span>
-                                            </div>
-                                            <div class="payment-radio-indicator" style="width: 16px; height: 16px;">
-                                                <div class="payment-radio-dot" style="width: 6px; height: 6px;"></div>
-                                            </div>
-                                        </label>
-
-                                        <label class="payment-method-card bg-white" for="katalog_channel_shopeepay" style="padding: 7px 10px;">
-                                            <input type="radio" name="channel" id="katalog_channel_shopeepay" value="shopeepay" class="d-none">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <span class="badge px-2 py-0.5 fw-bold text-white" style="background-color: #ee4d2d; font-size: 0.7rem;">ShopeePay</span>
-                                                <span class="fw-bold text-dark small" style="font-size: 0.82rem;">ShopeePay</span>
-                                            </div>
-                                            <div class="payment-radio-indicator" style="width: 16px; height: 16px;">
-                                                <div class="payment-radio-dot" style="width: 6px; height: 6px;"></div>
-                                            </div>
-                                        </label>
-                                    </div>
                                 </div>
 
                                 <!-- Opsi Tunai -->
@@ -1113,6 +1089,10 @@
                                         </div>
                                     </div>
                                     <div class="payment-radio-indicator">
+                                        <div class="payment-radio-dot"></div>
+                                    </div>
+                                </label>
+                            </div>
                                         <div class="payment-radio-dot"></div>
                                     </div>
                                 </label>

@@ -238,8 +238,13 @@
                 <tr>
                     <th>Metode Transfer</th>
                     <td>Rp {{ number_format($totalTransfer, 0, ',', '.') }} ({{ $countTransfer }} trx)</td>
-                    <th>Metode E-Wallet</th>
-                    <td>Rp {{ number_format($totalEwallet, 0, ',', '.') }} ({{ $countEwallet }} trx)</td>
+                    @if($totalLainnya > 0)
+                        <th>Non-Tunai Lainnya</th>
+                        <td>Rp {{ number_format($totalLainnya, 0, ',', '.') }} ({{ $countLainnya }} trx)</td>
+                    @else
+                        <th>-</th>
+                        <td>-</td>
+                    @endif
                 </tr>
             </tbody>
         </table>
@@ -257,7 +262,9 @@
                     <th class="text-center" style="width: 75px;">Pengunjung</th>
                     <th class="text-end" style="width: 80px;">Tunai</th>
                     <th class="text-end" style="width: 80px;">Transfer</th>
-                    <th class="text-end" style="width: 80px;">E-Wallet</th>
+                    @if($totalLainnya > 0)
+                        <th class="text-end" style="width: 80px;">Non-Tunai Lainnya</th>
+                    @endif
                     <th class="text-end" style="width: 95px;">Pendapatan</th>
                     <th class="text-end" style="width: 90px;">Pengeluaran</th>
                     <th class="text-end" style="width: 95px;">Laba Bersih</th>
@@ -271,7 +278,9 @@
                         <td class="text-center">{{ number_format($row['jml_transaksi']) }} orang</td>
                         <td class="text-end">Rp {{ number_format($row['total_tunai'], 0, ',', '.') }}</td>
                         <td class="text-end">Rp {{ number_format($row['total_transfer'], 0, ',', '.') }}</td>
-                        <td class="text-end">Rp {{ number_format($row['total_ewallet'], 0, ',', '.') }}</td>
+                        @if($totalLainnya > 0)
+                            <td class="text-end">Rp {{ number_format($row['total_lainnya'] ?? $row['total_ewallet'], 0, ',', '.') }}</td>
+                        @endif
                         <td class="text-end fw-bold text-success">Rp {{ number_format($row['total_pendapatan'], 0, ',', '.') }}</td>
                         <td class="text-end text-danger">{{ $row['total_pengeluaran'] > 0 ? 'Rp ' . number_format($row['total_pengeluaran'], 0, ',', '.') : '-' }}</td>
                         <td class="text-end fw-bold {{ $row['laba_bersih'] >= 0 ? 'text-success' : 'text-danger' }}">
@@ -280,7 +289,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="text-center text-muted" style="padding: 10px;">
+                        <td colspan="{{ $totalLainnya > 0 ? 9 : 8 }}" class="text-center text-muted" style="padding: 10px;">
                              Tidak ada catatan pengunjung atau finansial pada periode ini.
                         </td>
                     </tr>
@@ -292,7 +301,9 @@
                     <th class="text-center">{{ number_format($countTransaksi) }} Pengunjung</th>
                     <th class="text-end">Rp {{ number_format($totalTunai, 0, ',', '.') }}</th>
                     <th class="text-end">Rp {{ number_format($totalTransfer, 0, ',', '.') }}</th>
-                    <th class="text-end">Rp {{ number_format($totalEwallet, 0, ',', '.') }}</th>
+                    @if($totalLainnya > 0)
+                        <th class="text-end">Rp {{ number_format($totalLainnya, 0, ',', '.') }}</th>
+                    @endif
                     <th class="text-end text-success">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</th>
                     <th class="text-end text-danger">Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}</th>
                     <th class="text-end {{ $labaBersih >= 0 ? 'text-success' : 'text-danger' }}">

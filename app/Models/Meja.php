@@ -16,6 +16,15 @@ class Meja extends Model
     ];
 
     /**
+     * Accessor: URL lengkap untuk scan meja (digunakan di QR Code, tombol buka katalog, dan stiker cetak).
+     * Selalu dibentuk dari host request yang sedang aktif.
+     */
+    public function getQrUrlAttribute(): string
+    {
+        return url('/meja/' . $this->qr_token);
+    }
+
+    /**
      * Relasi ke Transaksi
      */
     public function transaksi()

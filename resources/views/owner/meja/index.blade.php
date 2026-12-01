@@ -311,10 +311,10 @@
             <tbody>
                 @forelse($meja as $m)
                 @php
-                    $nomorDisplay = $m->nomor_meja ?? $m->id;
-                    $qrUrl = url('/meja/'.$m->qr_token);
-                    $qrImageApi = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode($qrUrl);
-                @endphp
+                    $nomorDisplay  = $m->nomor_meja ?? $m->id;
+                    $qrUrl         = $m->qr_url; // Satu sumber URL: accessor Model Meja
+                    $qrImageApi    = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' . urlencode($qrUrl);
+                @endphp     
                 <tr class="baris-meja">
                     <!-- NO MEJA -->
                     <td>
@@ -340,7 +340,7 @@
                         <div class="small text-secondary d-flex align-items-center gap-1 mb-1">
                             <i class="fa-solid fa-link" style="font-size: 0.8rem;"></i>
                             <span class="text-dark fw-medium text-truncate" style="max-width: 320px;">{{ $qrUrl }}</span>
-                            <button type="button" class="copy-link-btn" title="Salin Link" onclick="salinLink('{{ $qrUrl }}')">
+                            <button type="button" class="copy-link-btn" title="Salin Tautan" onclick="salinLink('{{ $qrUrl }}')">
                                 <i class="fa-regular fa-copy"></i>
                             </button>
                         </div>
@@ -416,9 +416,9 @@ function toggleStatusMeja(id, checkbox) {
 
 function salinLink(url) {
     navigator.clipboard.writeText(url).then(() => {
-        alert('Link katalog berhasil disalin: ' + url);
+        alert('Tautan katalog berhasil disalin: ' + url);
     }).catch(() => {
-        prompt('Salin link katalog berikut:', url);
+        prompt('Salin tautan katalog berikut:', url);
     });
 }
 

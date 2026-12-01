@@ -68,13 +68,13 @@ class MidtransService
      * Membuat transaksi Snap Midtrans untuk channel terpilih
      *
      * @param Transaksi $t
-     * @param string $channel bca_va, bni_va, bri_va, gopay, shopeepay
+     * @param string $channel bca_va, bni_va, bri_va
      * @return array
      * @throws Exception
      */
     public function createSnapTransaction(Transaksi $t, string $channel): array
     {
-        $validChannels = ['bca_va', 'bni_va', 'bri_va', 'gopay', 'shopeepay'];
+        $validChannels = ['bca_va', 'bni_va', 'bri_va'];
         $channel = strtolower(trim($channel));
         if (!in_array($channel, $validChannels, true)) {
             throw new Exception("Metode pembayaran non-tunai '{$channel}' tidak valid.");
@@ -256,6 +256,7 @@ class MidtransService
                         $transaksi->payment_channel = strtolower($payload['va_numbers'][0]['bank']) . '_va';
                     }
                 } elseif (in_array($pt, ['gopay', 'shopeepay'], true)) {
+                    // Kompatibilitas transaksi historis lama
                     $transaksi->payment_channel = $pt;
                 }
             }

@@ -47,6 +47,7 @@ class Transaksi extends Model
             'bca_va' => 'Transfer BCA',
             'bni_va' => 'Transfer BNI',
             'bri_va' => 'Transfer BRI',
+            // Kompatibilitas data historis transaksi lama
             'gopay' => 'E-Wallet GoPay',
             'shopeepay' => 'E-Wallet ShopeePay',
             default => 'Non-Tunai',

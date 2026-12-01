@@ -232,8 +232,13 @@
                 <tr>
                     <th>Transfer Bank (VA)</th>
                     <td>Rp {{ number_format($totalTransfer, 0, ',', '.') }} ({{ $countTransfer }} trx)</td>
-                    <th>E-Wallet (QR)</th>
-                    <td>Rp {{ number_format($totalEwallet, 0, ',', '.') }} ({{ $countEwallet }} trx)</td>
+                    @if($totalLainnya > 0)
+                        <th>Non-Tunai Lainnya</th>
+                        <td>Rp {{ number_format($totalLainnya, 0, ',', '.') }} ({{ $countLainnya }} trx)</td>
+                    @else
+                        <th>-</th>
+                        <td>-</td>
+                    @endif
                 </tr>
             </tbody>
         </table>

@@ -167,20 +167,6 @@
                                                     "Buka Simulator BRI di tautan bawah dan masukkan nomor VA.",
                                                     "Klik 'Inquire' lalu 'Pay' pada simulator; status pesanan akan otomatis terkonfirmasi Lunas."
                                                 ];
-                                            } elseif ($ch === 'gopay') {
-                                                $simulatorUrl = 'https://simulator.sandbox.midtrans.com/qris/index';
-                                                $testingSteps = [
-                                                    "Klik tombol 'Bayar Sekarang' di atas untuk membuka layar Midtrans Snap.",
-                                                    "Pada layar Midtrans Snap Sandbox, Anda dapat langsung mengklik tombol simulasi pembayaran GoPay/QRIS atau menggunakan simulator Midtrans.",
-                                                    "Setelah disimulasikan, status pesanan akan otomatis terkonfirmasi Lunas."
-                                                ];
-                                            } elseif ($ch === 'shopeepay') {
-                                                $simulatorUrl = 'https://app.sandbox.midtrans.com';
-                                                $testingSteps = [
-                                                    "Klik tombol 'Bayar Sekarang' di atas untuk membuka layar Midtrans Snap.",
-                                                    "Pada halaman ShopeePay Sandbox, klik tombol pengujian/simulasi bayar yang tersedia di layar Midtrans.",
-                                                    "Setelah disetujui, kembali ke halaman ini dan status pesanan otomatis terkonfirmasi Lunas."
-                                                ];
                                             } else {
                                                 $testingSteps = [
                                                     "Klik tombol 'Bayar Sekarang' di atas.",
@@ -203,7 +189,7 @@
                                                     <li>{{ $step }}</li>
                                                 @endforeach
                                             </ol>
-                                            @if($simulatorUrl && in_array($ch, ['bca_va', 'bni_va', 'bri_va', 'gopay']))
+                                            @if($simulatorUrl && in_array($ch, ['bca_va', 'bni_va', 'bri_va']))
                                                 <a href="{{ $simulatorUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary w-100 fw-bold">
                                                     <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Buka Simulator {{ $channelName }}
                                                 </a>

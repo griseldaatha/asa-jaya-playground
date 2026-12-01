@@ -98,14 +98,25 @@ class PendapatanController extends Controller
             })
             ->count();
 
-        $totalEwallet = (int) (clone $baseTransaksiQuery)
+        // Transaksi Non-Tunai Lainnya (kompatibilitas historis: e-wallet / non-VA)
+        $totalLainnya = (int) (clone $baseTransaksiQuery)
             ->where('metode_pembayaran', 'payment_gateway')
-            ->whereIn('payment_channel', ['gopay', 'shopeepay'])
+            ->where(function ($q) {
+                $q->where('payment_channel', 'not like', '%va%')
+                  ->whereNotNull('payment_channel');
+            })
             ->sum('total_harga');
-        $countEwallet = (int) (clone $baseTransaksiQuery)
+        $countLainnya = (int) (clone $baseTransaksiQuery)
             ->where('metode_pembayaran', 'payment_gateway')
-            ->whereIn('payment_channel', ['gopay', 'shopeepay'])
+            ->where(function ($q) {
+                $q->where('payment_channel', 'not like', '%va%')
+                  ->whereNotNull('payment_channel');
+            })
             ->count();
+
+        // Alias kompatibilitas
+        $totalEwallet = $totalLainnya;
+        $countEwallet = $countLainnya;
 
         // Ringkasan Pengeluaran & Laba Bersih di Periode yang Sama
         $totalPengeluaran = (int) Pengeluaran::whereBetween('tanggal_pengeluaran', [$dari, $sampai])->sum('nominal');
@@ -124,7 +135,7 @@ class PendapatanController extends Controller
                 COUNT(*) as jml_transaksi,
                 SUM(CASE WHEN metode_pembayaran = 'tunai' THEN total_harga ELSE 0 END) as total_tunai,
                 SUM(CASE WHEN metode_pembayaran = 'payment_gateway' AND (payment_channel LIKE '%va%' OR payment_channel IS NULL) THEN total_harga ELSE 0 END) as total_transfer,
-                SUM(CASE WHEN metode_pembayaran = 'payment_gateway' AND payment_channel IN ('gopay', 'shopeepay') THEN total_harga ELSE 0 END) as total_ewallet,
+                SUM(CASE WHEN metode_pembayaran = 'payment_gateway' AND payment_channel NOT LIKE '%va%' AND payment_channel IS NOT NULL THEN total_harga ELSE 0 END) as total_lainnya,
                 SUM(total_harga) as total_pendapatan
             ")
             ->groupByRaw('DATE(COALESCE(waktu_transaksi, created_at))')
@@ -159,7 +170,8 @@ class PendapatanController extends Controller
                 'jml_transaksi' => $pen ? (int) $pen->jml_transaksi : 0,
                 'total_tunai' => $pen ? (int) $pen->total_tunai : 0,
                 'total_transfer' => $pen ? (int) $pen->total_transfer : 0,
-                'total_ewallet' => $pen ? (int) $pen->total_ewallet : 0,
+                'total_lainnya' => $pen ? (int) $pen->total_lainnya : 0,
+                'total_ewallet' => $pen ? (int) $pen->total_lainnya : 0,
                 'total_pendapatan' => $totPen,
                 'total_pengeluaran' => $totPeng,
                 'laba_bersih' => $totPen - $totPeng,
@@ -181,6 +193,8 @@ class PendapatanController extends Controller
             'countTunai' => $countTunai,
             'totalTransfer' => $totalTransfer,
             'countTransfer' => $countTransfer,
+            'totalLainnya' => $totalLainnya,
+            'countLainnya' => $countLainnya,
             'totalEwallet' => $totalEwallet,
             'countEwallet' => $countEwallet,
             'totalPengeluaran' => $totalPengeluaran,
@@ -277,9 +291,12 @@ class PendapatanController extends Controller
                     $q->where('payment_channel', 'like', '%va%')
                       ->orWhereNull('payment_channel');
                 });
-        } elseif ($metode === 'ewallet') {
+        } elseif ($metode === 'lainnya' || $metode === 'ewallet') {
             $query->where('metode_pembayaran', 'payment_gateway')
-                ->whereIn('payment_channel', ['gopay', 'shopeepay']);
+                ->where(function ($q) {
+                    $q->where('payment_channel', 'not like', '%va%')
+                      ->whereNotNull('payment_channel');
+                });
         }
 
         $rincianPendapatan = $query
@@ -324,9 +341,12 @@ class PendapatanController extends Controller
                     $q->where('payment_channel', 'like', '%va%')
                       ->orWhereNull('payment_channel');
                 });
-        } elseif ($metode === 'ewallet') {
+        } elseif ($metode === 'lainnya' || $metode === 'ewallet') {
             $query->where('metode_pembayaran', 'payment_gateway')
-                ->whereIn('payment_channel', ['gopay', 'shopeepay']);
+                ->where(function ($q) {
+                    $q->where('payment_channel', 'not like', '%va%')
+                      ->whereNotNull('payment_channel');
+                });
         }
 
         $rincianPendapatan = $query

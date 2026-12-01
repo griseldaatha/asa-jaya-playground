@@ -113,7 +113,9 @@
                     <option value="semua" {{ $metode === 'semua' ? 'selected' : '' }}>Semua Metode</option>
                     <option value="tunai" {{ $metode === 'tunai' ? 'selected' : '' }}>Tunai</option>
                     <option value="transfer" {{ $metode === 'transfer' ? 'selected' : '' }}>Transfer Bank (VA)</option>
-                    <option value="ewallet" {{ $metode === 'ewallet' ? 'selected' : '' }}>E-Wallet (GoPay/Shopee)</option>
+                    @if($totalLainnya > 0 || in_array($metode, ['lainnya', 'ewallet']))
+                        <option value="lainnya" {{ in_array($metode, ['lainnya', 'ewallet']) ? 'selected' : '' }}>Non-Tunai Lainnya</option>
+                    @endif
                 </select>
             </div>
             <div class="col-12 col-sm-6 col-md-2">
@@ -147,10 +149,10 @@
         </div>
     </div>
 
-    <!-- 4 Kartu Ringkasan Penerimaan Uang -->
+    <!-- Kartu Ringkasan Penerimaan Uang -->
     <div class="row g-3 mb-4">
         <!-- Card 1: Total Uang Masuk -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 {{ $totalLainnya > 0 ? 'col-xl-3' : 'col-xl-4' }}">
             <div class="stat-card-pro">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-uppercase fw-bold text-muted small">Total Uang Masuk</span>
@@ -162,7 +164,7 @@
         </div>
 
         <!-- Card 2: Uang Tunai -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 {{ $totalLainnya > 0 ? 'col-xl-3' : 'col-xl-4' }}">
             <div class="stat-card-pro">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-uppercase fw-bold text-muted small">Uang Tunai (Cash)</span>
@@ -174,7 +176,7 @@
         </div>
 
         <!-- Card 3: Transfer Bank (VA) -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 {{ $totalLainnya > 0 ? 'col-xl-3' : 'col-xl-4' }}">
             <div class="stat-card-pro">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-uppercase fw-bold text-muted small">Transfer Bank (VA)</span>
@@ -185,17 +187,19 @@
             </div>
         </div>
 
-        <!-- Card 4: E-Wallet -->
+        @if($totalLainnya > 0)
+        <!-- Card 4: Non-Tunai Lainnya -->
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card-pro">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-uppercase fw-bold text-muted small">E-Wallet (GoPay/Shopee)</span>
-                    <div class="icon-box bg-soft-gold"><i class="fa-solid fa-wallet"></i></div>
+                    <span class="text-uppercase fw-bold text-muted small">Non-Tunai Lainnya</span>
+                    <div class="icon-box bg-soft-gold"><i class="fa-solid fa-receipt"></i></div>
                 </div>
-                <h3 class="fw-bold mb-1 text-warning">Rp {{ number_format($totalEwallet, 0, ',', '.') }}</h3>
-                <small class="text-muted">{{ number_format($countEwallet) }} transaksi scan QR</small>
+                <h3 class="fw-bold mb-1 text-warning">Rp {{ number_format($totalLainnya, 0, ',', '.') }}</h3>
+                <small class="text-muted">{{ number_format($countLainnya) }} transaksi historis</small>
             </div>
         </div>
+        @endif
     </div>
 
     <!-- TABEL UTAMA: Rincian Transaksi Penerimaan Uang -->

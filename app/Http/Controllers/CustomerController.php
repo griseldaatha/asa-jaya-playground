@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class CustomerController extends Controller
@@ -22,13 +23,23 @@ class CustomerController extends Controller
      */
     public function scanMeja($qr_token)
     {
-        // Cari meja berdasarkan qr_token dan pastikan statusnya aktif
-        $meja = Meja::where('qr_token', $qr_token)
-            ->where('is_active', true)
-            ->first();
+        // Cari meja berdasarkan qr_token terlebih dahulu (tanpa filter aktif)
+        $meja = Meja::where('qr_token', $qr_token)->first();
 
         if (! $meja) {
-            abort(404, 'Meja tidak ditemukan atau sedang tidak aktif.');
+            // Token tidak ditemukan sama sekali
+            return response()->view('customer.error-qr', [
+                'judul'   => 'QR tidak dapat digunakan',
+                'pesan'   => 'Meja ini tidak ditemukan atau sedang tidak melayani. Silakan hubungi petugas.',
+            ], 404);
+        }
+
+        if (! $meja->is_active) {
+            // Meja ditemukan tapi nonaktif
+            return response()->view('customer.error-qr', [
+                'judul'   => 'QR tidak dapat digunakan',
+                'pesan'   => 'Meja ini sedang tidak melayani. Silakan hubungi petugas.',
+            ], 403);
         }
 
         // Simpan ID meja ke dalam session agar sistem tahu customer duduk di mana
@@ -43,12 +54,11 @@ class CustomerController extends Controller
     public function katalog(Request $request)
     {
         if (! $request->session()->has('meja_id')) {
-            $defaultMeja = Meja::where('is_active', true)->first();
-            if ($defaultMeja) {
-                session(['meja_id' => $defaultMeja->id]);
-            } else {
-                return response('Silakan scan QR Code di meja Anda terlebih dahulu untuk melihat menu.', 403);
-            }
+            // Tidak ada session meja → tampilkan halaman ramah
+            return response()->view('customer.error-qr', [
+                'judul' => 'Pindai QR Code terlebih dahulu',
+                'pesan' => 'Silakan pindai QR Code di meja Anda terlebih dahulu untuk melihat menu.',
+            ], 403);
         }
 
         $meja_id = $request->session()->get('meja_id');
@@ -213,11 +223,21 @@ class CustomerController extends Controller
      */
     public function checkout(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'nama_pemesan' => 'required|string|max:100',
             'metode_pembayaran' => 'required|in:tunai,payment_gateway',
-            'channel' => 'required_if:metode_pembayaran,payment_gateway|nullable|in:bca_va,bni_va,bri_va,gopay,shopeepay',
+            'channel' => 'required_if:metode_pembayaran,payment_gateway|nullable|in:bca_va,bni_va,bri_va',
+        ], [
+            'channel.in' => 'Metode pembayaran tidak tersedia.',
+            'channel.required_if' => 'Silakan pilih bank untuk transfer.',
+            'nama_pemesan.required' => 'Nama pemesan wajib diisi.',
+            'metode_pembayaran.required' => 'Metode pembayaran wajib dipilih.',
+            'metode_pembayaran.in' => 'Metode pembayaran tidak valid.',
         ]);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput()->with('error', $validator->errors()->first());
+        }
 
         $meja_id = $request->session()->get('meja_id');
         $keranjang = session()->get('keranjang', []);

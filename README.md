@@ -2,6 +2,54 @@
 
 Aplikasi POS & Manajemen Wahana Permainan Anak dengan integrasi pembayaran Midtrans Snap.
 
+## Menguji Scan QR Meja dari HP
+
+Panduan ini memastikan QR Code di meja dapat dipindai dari HP customer yang terhubung ke jaringan Wi-Fi yang sama dengan komputer kasir/server.
+
+### Prasyarat
+
+- HP dan komputer harus terhubung ke Wi-Fi yang **sama**.
+- Jika Wi-Fi kantor atau toko memblokir komunikasi antar perangkat (AP Isolation), gunakan **hotspot dari HP** dan sambungkan komputer ke hotspot tersebut.
+
+### Langkah-langkah
+
+**1. Cek IP komputer**
+
+Buka Command Prompt dan jalankan:
+```
+ipconfig
+```
+Cari bagian *Wireless LAN adapter Wi-Fi* → catat nilai **IPv4 Address** (contoh: `192.168.1.5`).
+
+**2. Jalankan server agar bisa diakses dari jaringan**
+
+Perintah `php artisan serve` biasa **hanya bisa diakses dari komputer itu sendiri**. Gunakan flag `--host=0.0.0.0` agar HP di jaringan yang sama bisa mengaksesnya:
+```
+php artisan serve --host=0.0.0.0 --port=8000
+```
+Jika muncul dialog Windows Firewall, pilih **Izinkan akses (Allow access)** untuk jaringan **Private**. Tanpa izin ini, HP tidak dapat menjangkau server.
+
+**3. Buka halaman Data Meja lewat alamat IP komputer**
+
+URL scan meja di dalam QR Code otomatis mengikuti alamat (host) yang sedang Anda gunakan untuk membuka halaman Data Meja.  
+Buka browser di komputer menggunakan alamat IP (bukan `localhost` atau `127.0.0.1`), misalnya:
+```
+http://192.168.1.5:8000/owner/meja
+```
+Dengan begitu, QR Code dan tautan katalog yang ditampilkan di tabel otomatis berisi alamat IP tersebut.
+
+**4. Scan QR dengan HP**
+
+Arahkan kamera HP ke salah satu QR Code di tabel. Pastikan HP terhubung ke jaringan Wi-Fi yang sama. Aplikasi akan terbuka dan menampilkan halaman katalog produk.
+
+### Catatan Penting
+
+- **Gambar QR** dibuat melalui layanan online (`api.qrserver.com`), sehingga komputer harus terhubung ke internet agar gambar QR dapat ditampilkan di halaman Data Meja.
+- **Pembayaran non-tunai** (Midtrans) membutuhkan HP customer yang juga terhubung ke internet, karena redirect ke halaman pembayaran Midtrans memerlukan koneksi internet di sisi HP.
+- Untuk **server hosting / produksi**, buka halaman **Owner → Data Meja & QR** langsung lewat alamat domain aplikasi (contoh: `https://asajaya.com/owner/meja`), lalu cetak ulang stiker QR agar QR mengarah ke domain tersebut.
+
+---
+
 ## Panduan Setup Database
 
 Ikuti langkah berikut untuk setup atau pembaruan database aplikasi:
